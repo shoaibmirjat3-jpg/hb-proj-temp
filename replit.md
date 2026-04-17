@@ -16,6 +16,22 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **API codegen**: Orval (from OpenAPI spec)
 - **Build**: esbuild (CJS bundle)
 
+## Hablullah Website (artifact: hablullah)
+
+A 3D immersive Islamic learning platform at `/` with:
+- Deep dark navy theme (matches hablullah.live brand)
+- Animated particle canvas (star/crescent/dot particles with connection lines)
+- 3D tilt card effect on all module cards (mouse-tracking perspective tilt with dynamic shine)
+- Glassmorphism cards with backdrop-blur
+- Cinzel serif font for headings, Inter for body
+- Animated floating Islamic geometric SVG patterns
+- Gradient text (teal + gold gradient headings)
+- Neon glow effects, shimmer buttons
+- Scroll-triggered animations via framer-motion
+- 10 pages: Home, Quran, Hadith, Duas, Topics, Videos, Events, Donate, Community, About
+- Components: ParticleCanvas, TiltCard, IslamicPattern, Navbar (glassmorphism), Footer
+- Dark mode default with framer-motion page transitions
+
 ## Key Commands
 
 - `pnpm run typecheck` — full typecheck across all packages

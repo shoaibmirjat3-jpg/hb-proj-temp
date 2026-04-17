@@ -5,6 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip"
 import { ThemeProvider } from "@/components/ThemeProvider"
 import { Navbar } from "@/components/Navbar"
 import { Footer } from "@/components/Footer"
+import { ParticleCanvas } from "@/components/ParticleCanvas"
 
 import Home from "@/pages/Home"
 import Quran from "@/pages/Quran"
@@ -22,9 +23,10 @@ const queryClient = new QueryClient()
 
 function Router() {
   return (
-    <div className="flex min-h-[100dvh] flex-col">
+    <div className="flex min-h-[100dvh] flex-col relative">
+      <ParticleCanvas />
       <Navbar />
-      <main className="flex-1">
+      <main className="flex-1 relative z-10">
         <Switch>
           <Route path="/" component={Home} />
           <Route path="/quran" component={Quran} />
@@ -46,7 +48,7 @@ function Router() {
 
 function App() {
   return (
-    <ThemeProvider defaultTheme="light" storageKey="hablullah-theme">
+    <ThemeProvider defaultTheme="dark" storageKey="hablullah-theme">
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
           <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>

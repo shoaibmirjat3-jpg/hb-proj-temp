@@ -1,105 +1,190 @@
 import { motion } from "framer-motion"
-import { HeartHandshake, CheckCircle2, Shield } from "lucide-react"
-import { SectionHeader } from "@/components/SectionHeader"
+import { HeartHandshake, CheckCircle2, Shield, Sparkles, Star } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
+import { IslamicPattern } from "@/components/IslamicPattern"
+import { TiltCard } from "@/components/TiltCard"
+import { useState } from "react"
+
+const AMOUNTS = ["$25", "$50", "$100", "$250", "$500", "Custom"]
 
 export default function Donate() {
+  const [selected, setSelected] = useState(1)
+  const [frequency, setFrequency] = useState<"one" | "monthly">("one")
+
   return (
     <div className="flex flex-col min-h-screen">
-      <section className="relative py-24 overflow-hidden bg-primary text-primary-foreground">
-        <div className="absolute inset-0 opacity-10 mix-blend-overlay">
-          <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <pattern id="islamic-pattern" width="40" height="40" patternUnits="userSpaceOnUse">
-                <path d="M20 0L40 20L20 40L0 20Z" fill="none" stroke="currentColor" strokeWidth="1" />
-                <path d="M20 10L30 20L20 30L10 20Z" fill="none" stroke="currentColor" strokeWidth="0.5" />
-              </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#islamic-pattern)" />
-          </svg>
+      {/* Hero */}
+      <section className="relative py-32 overflow-hidden" data-testid="section-donate-hero">
+        <IslamicPattern opacity={0.06} color="hsl(43 85% 55%)" />
+        <div className="absolute inset-0 bg-gradient-to-b from-background via-background to-background" />
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+          <div className="w-[600px] h-[400px] bg-secondary/8 rounded-full blur-[120px]" />
         </div>
-        
-        <div className="container relative z-10 px-4 md:px-8 text-center max-w-3xl mx-auto">
-          <HeartHandshake className="w-16 h-16 mx-auto mb-6 text-secondary" />
-          <h1 className="font-serif text-5xl md:text-6xl font-bold mb-6">Support Beneficial Knowledge</h1>
-          <p className="text-xl opacity-90 leading-relaxed">
-            "When a person dies, his deeds come to an end, except for three: ongoing charity, knowledge that is benefited from, and a righteous child who prays for him."
-          </p>
-          <p className="text-sm mt-4 opacity-75">— Sahih Muslim</p>
-        </div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8 }}
+          className="container relative z-10 px-4 md:px-8 text-center max-w-3xl mx-auto"
+        >
+          <div className="w-20 h-20 mx-auto mb-8 rounded-2xl bg-secondary/10 border border-secondary/20 flex items-center justify-center">
+            <HeartHandshake className="w-10 h-10 text-secondary" />
+          </div>
+          <h1
+            className="font-serif text-5xl md:text-6xl font-bold mb-6"
+            style={{
+              background: "linear-gradient(135deg, #ffffff 0%, hsl(43 90% 70%) 50%, hsl(43 80% 50%) 100%)",
+              WebkitBackgroundClip: "text",
+              WebkitTextFillColor: "transparent",
+              backgroundClip: "text",
+            }}
+          >
+            Support Beneficial Knowledge
+          </h1>
+          <div className="glass rounded-2xl border border-secondary/15 p-6">
+            <p className="text-foreground/70 text-lg leading-relaxed italic">
+              "When a person dies, his deeds come to an end, except for three: ongoing charity, knowledge that is benefited from, and a righteous child who prays for him."
+            </p>
+            <p className="text-secondary font-semibold text-sm mt-3">— Sahih Muslim</p>
+          </div>
+        </motion.div>
       </section>
 
-      <section className="py-16 -mt-12 relative z-20">
+      {/* Donation Form */}
+      <section className="py-16 relative z-20" data-testid="section-donate-form">
         <div className="container px-4 md:px-8">
           <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-5 gap-8">
-            <div className="md:col-span-3">
-              <Card className="p-1 shadow-xl border-none">
-                <CardContent className="p-6 md:p-8 bg-card rounded-lg">
-                  <h2 className="font-bold text-2xl mb-6">Make a Donation</h2>
-                  
-                  <div className="flex bg-muted p-1 rounded-lg mb-8">
-                    <button className="flex-1 bg-background shadow-sm rounded-md py-2 text-sm font-medium">One-time</button>
-                    <button className="flex-1 text-muted-foreground py-2 text-sm font-medium hover:text-foreground transition-colors">Monthly</button>
+            {/* Form */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+              className="md:col-span-3"
+            >
+              <TiltCard className="rounded-2xl glass border border-white/8 p-8" glowColor="rgba(212, 175, 55, 0.15)">
+                <h2 className="font-serif text-2xl font-bold mb-6 text-foreground" data-testid="heading-make-donation">Make a Donation</h2>
+
+                {/* Frequency toggle */}
+                <div className="flex bg-muted/50 border border-white/6 p-1 rounded-xl mb-8">
+                  {(["one", "monthly"] as const).map((f) => (
+                    <button
+                      key={f}
+                      onClick={() => setFrequency(f)}
+                      data-testid={`button-frequency-${f}`}
+                      className={`flex-1 py-2.5 rounded-lg text-sm font-medium transition-all ${
+                        frequency === f
+                          ? "bg-secondary text-secondary-foreground shadow-md"
+                          : "text-foreground/50 hover:text-foreground"
+                      }`}
+                    >
+                      {f === "one" ? "One-time" : "Monthly"}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Amount grid */}
+                <div className="grid grid-cols-3 gap-3 mb-6">
+                  {AMOUNTS.map((amount, i) => (
+                    <button
+                      key={amount}
+                      onClick={() => setSelected(i)}
+                      data-testid={`button-amount-${amount.replace("$", "")}`}
+                      className={`py-3 rounded-xl border font-semibold text-sm transition-all duration-200 ${
+                        selected === i
+                          ? "bg-secondary text-secondary-foreground border-secondary shadow-lg shadow-secondary/20"
+                          : "border-white/8 text-foreground/60 hover:text-foreground hover:border-secondary/30 bg-white/2"
+                      }`}
+                    >
+                      {amount}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Form fields */}
+                <div className="space-y-4 mb-8">
+                  <div>
+                    <label className="text-sm font-medium mb-1.5 block text-foreground/70">Full Name</label>
+                    <Input
+                      placeholder="Enter your name"
+                      className="bg-muted/30 border-white/10 focus:border-secondary/40"
+                      data-testid="input-donor-name"
+                    />
                   </div>
-                  
-                  <div className="grid grid-cols-3 gap-3 mb-6">
-                    {["$25", "$50", "$100", "$250", "$500", "Custom"].map((amount, i) => (
-                      <button 
-                        key={amount} 
-                        className={`py-3 rounded-lg border font-medium transition-all ${
-                          i === 1 ? "bg-primary text-primary-foreground border-primary" : "hover:border-primary/50 text-foreground bg-background"
-                        }`}
-                      >
-                        {amount}
-                      </button>
-                    ))}
+                  <div>
+                    <label className="text-sm font-medium mb-1.5 block text-foreground/70">Email Address</label>
+                    <Input
+                      type="email"
+                      placeholder="Enter your email"
+                      className="bg-muted/30 border-white/10 focus:border-secondary/40"
+                      data-testid="input-donor-email"
+                    />
                   </div>
-                  
-                  <div className="space-y-4 mb-8">
-                    <div>
-                      <label className="text-sm font-medium mb-1.5 block">Full Name</label>
-                      <Input placeholder="Enter your name" className="bg-background" />
-                    </div>
-                    <div>
-                      <label className="text-sm font-medium mb-1.5 block">Email Address</label>
-                      <Input type="email" placeholder="Enter your email" className="bg-background" />
-                    </div>
-                  </div>
-                  
-                  <Button size="lg" className="w-full h-14 text-lg bg-primary hover:bg-primary/90">
-                    Donate $50
-                  </Button>
-                  
-                  <div className="mt-6 flex items-center justify-center gap-2 text-sm text-muted-foreground">
-                    <Shield className="w-4 h-4 text-green-500" />
-                    Secure, encrypted payment
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-            
-            <div className="md:col-span-2 space-y-6">
-              <div className="bg-secondary/10 border border-secondary/20 rounded-xl p-6 text-foreground">
-                <h3 className="font-serif font-bold text-xl mb-3 flex items-center gap-2">
-                  <CheckCircle2 className="text-secondary w-5 h-5" /> Your Impact
+                </div>
+
+                <Button
+                  size="lg"
+                  className="w-full h-14 text-base font-bold bg-secondary text-secondary-foreground hover:bg-secondary/90 rounded-xl shimmer"
+                  data-testid="button-submit-donation"
+                >
+                  Donate {selected < 5 ? AMOUNTS[selected] : "Custom Amount"}
+                  <Sparkles className="ml-2 w-4 h-4" />
+                </Button>
+
+                <div className="mt-5 flex items-center justify-center gap-2 text-sm text-foreground/40">
+                  <Shield className="w-4 h-4 text-primary" />
+                  Secure, encrypted payment
+                </div>
+              </TiltCard>
+            </motion.div>
+
+            {/* Sidebar */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.35 }}
+              className="md:col-span-2 space-y-5"
+            >
+              <div className="glass rounded-2xl border border-secondary/15 p-6" data-testid="card-your-impact">
+                <h3 className="font-serif font-bold text-lg mb-4 flex items-center gap-2 text-foreground">
+                  <CheckCircle2 className="text-secondary w-5 h-5" />
+                  Your Impact
                 </h3>
                 <ul className="space-y-3 text-sm">
-                  <li className="flex gap-2"><span className="text-secondary font-bold">✓</span> Keep Hablullah 100% ad-free</li>
-                  <li className="flex gap-2"><span className="text-secondary font-bold">✓</span> Fund new servers for smooth streaming</li>
-                  <li className="flex gap-2"><span className="text-secondary font-bold">✓</span> Sponsor scholars to create free content</li>
-                  <li className="flex gap-2"><span className="text-secondary font-bold">✓</span> Support convert mentorship programs</li>
+                  {[
+                    "Keep Hablullah 100% ad-free",
+                    "Fund new servers for smooth streaming",
+                    "Sponsor scholars to create free content",
+                    "Support convert mentorship programs",
+                  ].map((item) => (
+                    <li key={item} className="flex gap-2 text-foreground/70">
+                      <span className="text-secondary font-bold mt-0.5 flex-shrink-0">
+                        <Star className="w-3.5 h-3.5" />
+                      </span>
+                      {item}
+                    </li>
+                  ))}
                 </ul>
               </div>
-              
-              <div className="bg-card border rounded-xl p-6">
-                <h3 className="font-bold mb-2">Sadaqah Jariyah</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  By supporting a platform that spreads Islamic knowledge, you are earning continuous reward (Sadaqah Jariyah) for every person who reads a verse, learns a dua, or grows closer to Allah through this site.
+
+              <div className="glass rounded-2xl border border-primary/15 p-6" data-testid="card-sadaqah">
+                <h3 className="font-serif font-bold text-base mb-3 text-foreground">Sadaqah Jariyah</h3>
+                <p className="text-sm text-foreground/50 leading-relaxed">
+                  By supporting a platform that spreads Islamic knowledge, you are earning continuous reward for every person who reads a verse, learns a dua, or grows closer to Allah through this site.
                 </p>
               </div>
-            </div>
+
+              <div className="glass rounded-2xl border border-accent/15 p-6">
+                <h3 className="font-serif font-bold text-base mb-4 text-foreground">Ramadan Campaign</h3>
+                <div className="w-full bg-muted/50 rounded-full h-2 mb-2">
+                  <div className="bg-accent h-2 rounded-full" style={{ width: "67%" }} />
+                </div>
+                <div className="flex justify-between text-xs text-foreground/40">
+                  <span>$33,500 raised</span>
+                  <span>Goal: $50,000</span>
+                </div>
+              </div>
+            </motion.div>
           </div>
         </div>
       </section>
