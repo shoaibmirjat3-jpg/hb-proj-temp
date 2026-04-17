@@ -1,125 +1,175 @@
+import { useState } from "react"
 import { motion } from "framer-motion"
-import { Sun, Moon, Briefcase, Heart, Plane, ShieldAlert } from "lucide-react"
+import { Search, Sun, Moon, Briefcase, Heart, Plane, ShieldAlert, Book, Users, Star } from "lucide-react"
+import { Input } from "@/components/ui/input"
 import { SectionHeader } from "@/components/SectionHeader"
-import { Card } from "@/components/ui/card"
+import { IslamicPattern } from "@/components/IslamicPattern"
+import { duasApi } from "@/lib/api"
+import { useApi } from "@/hooks/useApi"
 
-const categories = [
-  { name: "Morning", icon: Sun, color: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-500" },
-  { name: "Evening", icon: Moon, color: "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-500" },
-  { name: "Travel", icon: Plane, color: "bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-500" },
-  { name: "Anxiety", icon: ShieldAlert, color: "bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-500" },
-  { name: "Gratitude", icon: Heart, color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-500" },
-  { name: "Work", icon: Briefcase, color: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-500" },
-]
+const CATEGORY_ICONS: Record<string, any> = {
+  "Morning & Evening": Sun,
+  "Morning": Sun,
+  "Evening": Moon,
+  "Travel": Plane,
+  "Hardship": ShieldAlert,
+  "Forgiveness": Heart,
+  "Prayer": Book,
+  "Knowledge": Book,
+  "Family": Users,
+  "Food & Drink": Star,
+  "Daily": Star,
+}
 
-const duas = [
-  {
-    id: 1,
-    title: "Upon Waking Up",
-    category: "Morning",
-    arabic: "الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ",
-    transliteration: "Alhamdu lillahil-lathee ahyana ba'da ma amatana wa-ilayhin-nushoor",
-    translation: "All praise is for Allah who gave us life after having taken it from us and unto Him is the resurrection.",
-    source: "Al-Bukhari 11/113"
-  },
-  {
-    id: 2,
-    title: "For Relief from Anxiety",
-    category: "Anxiety",
-    arabic: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ",
-    transliteration: "Allahumma inni a'udhu bika minal-hammi wal-hazan",
-    translation: "O Allah, I seek refuge in You from anxiety and sorrow.",
-    source: "Al-Bukhari 7/158"
-  },
-  {
-    id: 3,
-    title: "Leaving the House",
-    category: "Travel",
-    arabic: "بِسْمِ اللَّهِ، تَوَكَّلْتُ عَلَى اللَّهِ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ",
-    transliteration: "Bismillahi, tawakkaltu 'alal-lahi, wa la hawla wa la quwwata illa billah",
-    translation: "In the name of Allah, I place my trust in Allah, and there is no might nor power except with Allah.",
-    source: "Abu Dawud 4/325"
-  },
-  {
-    id: 4,
-    title: "Seeking Beneficial Knowledge",
-    category: "Work",
-    arabic: "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا",
-    transliteration: "Allahumma inni as'aluka 'ilman nafi'an, wa rizqan tayyiban, wa 'amalan mutaqabbalan",
-    translation: "O Allah, I ask You for knowledge that is of benefit, a good provision, and deeds that will be accepted.",
-    source: "Ibn Majah 1/152"
-  }
-]
+const CATEGORY_COLORS: Record<string, string> = {
+  "Morning & Evening": "text-amber-400 bg-amber-400/10 border-amber-400/20",
+  "Morning": "text-amber-400 bg-amber-400/10 border-amber-400/20",
+  "Evening": "text-indigo-400 bg-indigo-400/10 border-indigo-400/20",
+  "Travel": "text-sky-400 bg-sky-400/10 border-sky-400/20",
+  "Hardship": "text-rose-400 bg-rose-400/10 border-rose-400/20",
+  "Forgiveness": "text-pink-400 bg-pink-400/10 border-pink-400/20",
+  "Prayer": "text-primary bg-primary/10 border-primary/20",
+  "Knowledge": "text-teal-400 bg-teal-400/10 border-teal-400/20",
+  "Family": "text-emerald-400 bg-emerald-400/10 border-emerald-400/20",
+  "Food & Drink": "text-orange-400 bg-orange-400/10 border-orange-400/20",
+  "Daily": "text-secondary bg-secondary/10 border-secondary/20",
+}
 
 export default function Duas() {
+  const [query, setQuery] = useState("")
+  const [activeCategory, setActiveCategory] = useState("All")
+  const [expanded, setExpanded] = useState<number | null>(null)
+
+  const { data, loading } = useApi(() => duasApi.getDuas(), [])
+  const all: any[] = data?.duas ?? []
+  const categories = ["All", ...Array.from(new Set(all.map(d => d.category)))]
+
+  const filtered = all.filter(d => {
+    const matchesCat = activeCategory === "All" || d.category === activeCategory
+    const matchesQ = !query ||
+      d.title.toLowerCase().includes(query.toLowerCase()) ||
+      d.translation.toLowerCase().includes(query.toLowerCase())
+    return matchesCat && matchesQ
+  })
+
   return (
-    <div className="flex flex-col min-h-screen pb-24">
-      <section className="bg-gradient-to-b from-accent/10 to-background py-16 md:py-24">
-        <div className="container px-4 md:px-8">
-          <SectionHeader 
-            title="Hisnul Muslim (Fortress of the Muslim)" 
-            subtitle="Authentic supplications and remembrances for every moment of your day."
+    <div className="flex flex-col min-h-screen">
+      {/* Hero */}
+      <section className="relative py-20 overflow-hidden">
+        <IslamicPattern opacity={0.05} color="hsl(43 85% 55%)" />
+        <div className="absolute inset-0 bg-gradient-to-b from-background to-background" />
+        <div className="container relative z-10 px-4 md:px-8">
+          <SectionHeader
+            title="Duas & Supplications"
+            subtitle="Connect with Allah through authentic duas for every moment of your day."
+            align="left"
+            className="max-w-2xl mb-8"
           />
-          
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 max-w-4xl mx-auto">
-            {categories.map((cat, i) => (
-              <motion.div
-                key={cat.name}
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: i * 0.05 }}
-              >
-                <div className="flex flex-col items-center justify-center gap-3 p-4 rounded-2xl border bg-card hover:border-primary/50 hover:shadow-md cursor-pointer transition-all h-full">
-                  <div className={`w-12 h-12 rounded-full flex items-center justify-center ${cat.color}`}>
-                    <cat.icon className="w-6 h-6" />
-                  </div>
-                  <span className="font-medium text-sm text-center">{cat.name}</span>
-                </div>
-              </motion.div>
-            ))}
+          <div className="relative max-w-xl">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-foreground/40 w-5 h-5" />
+            <Input
+              value={query}
+              onChange={e => setQuery(e.target.value)}
+              placeholder="Search duas..."
+              className="pl-12 h-14 rounded-xl bg-muted/30 border-white/8 focus-visible:ring-primary"
+            />
           </div>
         </div>
       </section>
 
-      <section className="py-16">
-        <div className="container px-4 md:px-8 max-w-4xl mx-auto">
-          <div className="space-y-8">
-            {duas.map((dua, i) => (
-              <motion.div
-                key={dua.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.1 }}
-              >
-                <Card className="p-6 md:p-8 bg-card border hover:border-accent/40 transition-colors shadow-sm">
-                  <div className="flex justify-between items-start mb-6">
-                    <h3 className="font-bold text-xl text-foreground">{dua.title}</h3>
-                    <span className="text-xs font-medium px-3 py-1 bg-muted text-muted-foreground rounded-full">
-                      {dua.category}
-                    </span>
-                  </div>
-                  
-                  <div className="text-right font-serif text-3xl md:text-4xl text-primary leading-loose mb-6 dir-rtl">
-                    {dua.arabic}
-                  </div>
-                  
-                  <div className="bg-accent/5 rounded-xl p-4 mb-6 border border-accent/10">
-                    <p className="text-sm font-medium text-accent mb-1 uppercase tracking-wider">Transliteration</p>
-                    <p className="italic text-foreground/80">{dua.transliteration}</p>
-                  </div>
-                  
-                  <p className="text-lg text-foreground/90 leading-relaxed mb-6">
-                    "{dua.translation}"
-                  </p>
-                  
-                  <div className="text-sm text-muted-foreground border-t pt-4 font-medium">
-                    Reference: {dua.source}
-                  </div>
-                </Card>
-              </motion.div>
-            ))}
+      <section className="flex-1 py-8">
+        <div className="container px-4 md:px-8">
+          {/* Category pills */}
+          <div className="flex flex-wrap gap-2 mb-8">
+            {categories.map(cat => {
+              const Icon = CATEGORY_ICONS[cat]
+              const colorClass = CATEGORY_COLORS[cat] ?? "text-foreground/60"
+              return (
+                <button
+                  key={cat}
+                  onClick={() => setActiveCategory(cat)}
+                  className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium border transition-all ${
+                    activeCategory === cat
+                      ? "bg-secondary text-secondary-foreground border-secondary"
+                      : `glass border-white/8 text-foreground/60 hover:text-foreground`
+                  }`}
+                >
+                  {Icon && <Icon className="w-3.5 h-3.5" />}
+                  {cat}
+                </button>
+              )
+            })}
           </div>
+
+          {loading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="glass rounded-2xl border border-white/6 p-6 animate-pulse h-40" />
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {filtered.map((dua, i) => {
+                const Icon = CATEGORY_ICONS[dua.category] ?? Star
+                const colorClass = CATEGORY_COLORS[dua.category] ?? "text-secondary bg-secondary/10 border-secondary/20"
+                const isExpanded = expanded === dua.id
+                return (
+                  <motion.div
+                    key={dua.id}
+                    initial={{ opacity: 0, y: 15 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: i * 0.05 }}
+                    className="glass border border-white/6 rounded-2xl p-6 hover:border-secondary/20 transition-all cursor-pointer"
+                    onClick={() => setExpanded(isExpanded ? null : dua.id)}
+                  >
+                    <div className="flex items-start justify-between gap-3 mb-3">
+                      <div className="flex items-center gap-2">
+                        <div className={`w-8 h-8 rounded-lg border flex items-center justify-center ${colorClass}`}>
+                          <Icon className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <h3 className="font-semibold text-sm text-foreground">{dua.title}</h3>
+                          <span className="text-xs text-foreground/40">{dua.category}</span>
+                        </div>
+                      </div>
+                      {dua.isFeatured && (
+                        <span className="text-xs bg-secondary/10 text-secondary border border-secondary/20 px-2 py-0.5 rounded-full flex-shrink-0">
+                          Featured
+                        </span>
+                      )}
+                    </div>
+
+                    <p className="text-right text-xl font-arabic text-secondary/80 mb-3 leading-loose">{dua.arabicText}</p>
+                    <p className="text-sm text-foreground/50 italic mb-2">{dua.transliteration}</p>
+
+                    {isExpanded && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: "auto" }}
+                        className="overflow-hidden"
+                      >
+                        <p className="text-sm text-foreground/70 border-t border-white/6 pt-3 mt-1 leading-relaxed">
+                          {dua.translation}
+                        </p>
+                        {dua.source && (
+                          <p className="text-xs text-foreground/30 mt-2">Source: {dua.source}</p>
+                        )}
+                      </motion.div>
+                    )}
+                    {!isExpanded && (
+                      <p className="text-xs text-primary/60 mt-2">Tap to see translation</p>
+                    )}
+                  </motion.div>
+                )
+              })}
+              {filtered.length === 0 && !loading && (
+                <div className="col-span-2 text-center py-20 text-foreground/40">
+                  <Heart className="w-12 h-12 mx-auto mb-3 opacity-30" />
+                  <p>No duas found.</p>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </section>
     </div>

@@ -5,12 +5,42 @@ import { Input } from "@/components/ui/input"
 import { IslamicPattern } from "@/components/IslamicPattern"
 import { TiltCard } from "@/components/TiltCard"
 import { useState } from "react"
+import { donationsApi } from "@/lib/api"
 
 const AMOUNTS = ["$25", "$50", "$100", "$250", "$500", "Custom"]
 
 export default function Donate() {
   const [selected, setSelected] = useState(1)
   const [frequency, setFrequency] = useState<"one" | "monthly">("one")
+  const [name, setName] = useState("")
+  const [email, setEmail] = useState("")
+  const [submitting, setSubmitting] = useState(false)
+  const [success, setSuccess] = useState(false)
+  const [error, setError] = useState("")
+
+  const amountValue = selected < 5 ? AMOUNTS[selected].replace("$", "") : ""
+
+  const handleDonate = async () => {
+    if (!name || !email || !amountValue) {
+      setError("Please fill in your name, email, and select an amount.")
+      return
+    }
+    setSubmitting(true)
+    setError("")
+    try {
+      await donationsApi.donate({
+        name,
+        email,
+        amount: amountValue,
+        frequency: frequency === "monthly" ? "monthly" : "one_time",
+      })
+      setSuccess(true)
+    } catch (e: any) {
+      setError(e.message ?? "Something went wrong. Please try again.")
+    } finally {
+      setSubmitting(false)
+    }
+  }
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -102,39 +132,57 @@ export default function Donate() {
                 </div>
 
                 {/* Form fields */}
-                <div className="space-y-4 mb-8">
-                  <div>
-                    <label className="text-sm font-medium mb-1.5 block text-foreground/70">Full Name</label>
-                    <Input
-                      placeholder="Enter your name"
-                      className="bg-muted/30 border-white/10 focus:border-secondary/40"
-                      data-testid="input-donor-name"
-                    />
+                {success ? (
+                  <div className="text-center py-8">
+                    <CheckCircle2 className="w-14 h-14 text-emerald-400 mx-auto mb-4" />
+                    <h3 className="font-serif text-xl font-bold text-foreground mb-2">JazakAllah Khayran!</h3>
+                    <p className="text-foreground/60 text-sm">Your donation has been recorded. May Allah accept it as Sadaqah Jariyah.</p>
                   </div>
-                  <div>
-                    <label className="text-sm font-medium mb-1.5 block text-foreground/70">Email Address</label>
-                    <Input
-                      type="email"
-                      placeholder="Enter your email"
-                      className="bg-muted/30 border-white/10 focus:border-secondary/40"
-                      data-testid="input-donor-email"
-                    />
-                  </div>
-                </div>
+                ) : (
+                  <>
+                    <div className="space-y-4 mb-8">
+                      <div>
+                        <label className="text-sm font-medium mb-1.5 block text-foreground/70">Full Name</label>
+                        <Input
+                          placeholder="Enter your name"
+                          value={name}
+                          onChange={e => setName(e.target.value)}
+                          className="bg-muted/30 border-white/10 focus:border-secondary/40"
+                          data-testid="input-donor-name"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-sm font-medium mb-1.5 block text-foreground/70">Email Address</label>
+                        <Input
+                          type="email"
+                          placeholder="Enter your email"
+                          value={email}
+                          onChange={e => setEmail(e.target.value)}
+                          className="bg-muted/30 border-white/10 focus:border-secondary/40"
+                          data-testid="input-donor-email"
+                        />
+                      </div>
+                    </div>
 
-                <Button
-                  size="lg"
-                  className="w-full h-14 text-base font-bold bg-secondary text-secondary-foreground hover:bg-secondary/90 rounded-xl shimmer"
-                  data-testid="button-submit-donation"
-                >
-                  Donate {selected < 5 ? AMOUNTS[selected] : "Custom Amount"}
-                  <Sparkles className="ml-2 w-4 h-4" />
-                </Button>
+                    {error && <p className="text-red-400 text-sm mb-4">{error}</p>}
 
-                <div className="mt-5 flex items-center justify-center gap-2 text-sm text-foreground/40">
-                  <Shield className="w-4 h-4 text-primary" />
-                  Secure, encrypted payment
-                </div>
+                    <Button
+                      size="lg"
+                      onClick={handleDonate}
+                      disabled={submitting}
+                      className="w-full h-14 text-base font-bold bg-secondary text-secondary-foreground hover:bg-secondary/90 rounded-xl shimmer"
+                      data-testid="button-submit-donation"
+                    >
+                      {submitting ? "Processing..." : `Donate ${selected < 5 ? AMOUNTS[selected] : "Custom Amount"}`}
+                      <Sparkles className="ml-2 w-4 h-4" />
+                    </Button>
+
+                    <div className="mt-5 flex items-center justify-center gap-2 text-sm text-foreground/40">
+                      <Shield className="w-4 h-4 text-primary" />
+                      Secure, encrypted payment
+                    </div>
+                  </>
+                )}
               </TiltCard>
             </motion.div>
 

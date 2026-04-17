@@ -1,146 +1,122 @@
+import { useState } from "react"
 import { motion } from "framer-motion"
-import { Book, Quote } from "lucide-react"
+import { Search, Quote, BookMarked } from "lucide-react"
+import { Input } from "@/components/ui/input"
 import { SectionHeader } from "@/components/SectionHeader"
-import { Card, CardContent } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { IslamicPattern } from "@/components/IslamicPattern"
+import { hadithsApi } from "@/lib/api"
+import { useApi } from "@/hooks/useApi"
 
-const collections = [
-  { name: "Sahih Bukhari", count: "7,563" },
-  { name: "Sahih Muslim", count: "3,033" },
-  { name: "Sunan an-Nasa'i", count: "5,758" },
-  { name: "Sunan Abi Dawud", count: "5,761" },
-  { name: "Jami' at-Tirmidhi", count: "3,956" },
-  { name: "Sunan Ibn Majah", count: "4,341" },
-]
-
-const ahadith = [
-  {
-    id: 1,
-    topic: "Intention",
-    source: "Sahih Bukhari 1",
-    arabic: "إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى",
-    english: "Actions are judged by intentions, and everyone will have what they intended.",
-    narrator: "Umar bin Al-Khattab"
-  },
-  {
-    id: 2,
-    topic: "Character",
-    source: "Sahih Bukhari 6035",
-    arabic: "إِنَّ مِنْ خِيَارِكُمْ أَحْسَنَكُمْ أَخْلاَقًا",
-    english: "The best among you are those who have the best manners and character.",
-    narrator: "Abdullah bin 'Amr"
-  },
-  {
-    id: 3,
-    topic: "Kindness",
-    source: "Sahih Muslim 2592",
-    arabic: "إِنَّ اللَّهَ رَفِيقٌ يُحِبُّ الرِّفْقَ وَيُعْطِي عَلَى الرِّفْقِ مَا لاَ يُعْطِي عَلَى الْعُنْفِ",
-    english: "Allah is gentle and loves gentleness, and He grants reward for it that He does not grant for harshness.",
-    narrator: "Aisha"
-  },
-  {
-    id: 4,
-    topic: "Faith",
-    source: "Sahih Muslim 34",
-    arabic: "قُلْ آمَنْتُ بِاللَّهِ ثُمَّ اسْتَقِمْ",
-    english: "Say: 'I believe in Allah,' and then remain steadfast.",
-    narrator: "Sufyan bin 'Abdullah"
-  }
-]
+const COLLECTIONS = ["All", "Sahih Bukhari", "Sahih Muslim", "Sunan Abu Dawud", "Sunan Ibn Majah"]
 
 export default function Hadith() {
+  const [query, setQuery] = useState("")
+  const [activeCollection, setActiveCollection] = useState("All")
+
+  const { data, loading } = useApi(() => hadithsApi.getHadiths({ limit: 50 }), [])
+  const all: any[] = data?.hadiths ?? []
+
+  const filtered = all.filter(h => {
+    const matchesCollection = activeCollection === "All" || h.collection === activeCollection
+    const matchesQuery = !query ||
+      h.textEnglish.toLowerCase().includes(query.toLowerCase()) ||
+      (h.narrator ?? "").toLowerCase().includes(query.toLowerCase()) ||
+      (h.topic ?? "").toLowerCase().includes(query.toLowerCase())
+    return matchesCollection && matchesQuery
+  })
+
   return (
-    <div className="flex flex-col min-h-screen pb-24">
-      <section className="bg-card py-16 md:py-24 border-b">
-        <div className="container px-4 md:px-8 text-center max-w-3xl mx-auto">
-          <Badge variant="outline" className="mb-4 text-secondary border-secondary">Hadith of the Day</Badge>
-          <Quote className="w-12 h-12 text-primary/20 mx-auto mb-6 rotate-180" />
-          <p className="text-2xl md:text-3xl font-serif leading-relaxed mb-6">
-             "None of you truly believes until he loves for his brother what he loves for himself."
-          </p>
-          <div className="text-muted-foreground flex flex-col items-center gap-1">
-            <span className="font-medium text-foreground">Anas bin Malik</span>
-            <span>Sahih Bukhari 13</span>
+    <div className="flex flex-col min-h-screen">
+      {/* Hero */}
+      <section className="relative py-20 overflow-hidden">
+        <IslamicPattern opacity={0.05} color="hsl(190 80% 50%)" />
+        <div className="absolute inset-0 bg-gradient-to-b from-background to-background" />
+        <div className="container relative z-10 px-4 md:px-8">
+          <SectionHeader
+            title="Hadith Collections"
+            subtitle="Explore authentic sayings and actions of the Prophet Muhammad (PBUH) with verified chains of narration."
+            align="left"
+            className="max-w-2xl mb-8"
+          />
+          <div className="relative max-w-xl">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-foreground/40 w-5 h-5" />
+            <Input
+              value={query}
+              onChange={e => setQuery(e.target.value)}
+              placeholder="Search hadiths by text, narrator, or topic..."
+              className="pl-12 h-14 rounded-xl bg-muted/30 border-white/8 focus-visible:ring-primary"
+            />
           </div>
         </div>
       </section>
 
-      <section className="py-16">
+      <section className="flex-1 py-8">
         <div className="container px-4 md:px-8">
-          <SectionHeader 
-            title="Hadith Hub" 
-            subtitle="Explore the profound sayings and traditions of Prophet Muhammad (ﷺ), categorized for easy learning."
-          />
+          {/* Collection filter */}
+          <div className="flex flex-wrap gap-2 mb-8">
+            {COLLECTIONS.map(col => (
+              <button
+                key={col}
+                onClick={() => setActiveCollection(col)}
+                className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
+                  activeCollection === col
+                    ? "bg-primary text-primary-foreground"
+                    : "glass border border-white/8 text-foreground/60 hover:text-foreground"
+                }`}
+              >
+                {col}
+              </button>
+            ))}
+          </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-            <div className="lg:col-span-1 space-y-8">
-              <div>
-                <h3 className="font-serif font-bold text-xl mb-4">Major Collections</h3>
-                <div className="flex flex-col gap-2">
-                  {collections.map((c) => (
-                    <Button key={c.name} variant="ghost" className="justify-between w-full font-normal">
-                      <span>{c.name}</span>
-                      <span className="text-muted-foreground text-xs">{c.count}</span>
-                    </Button>
-                  ))}
-                </div>
-              </div>
-              
-              <div>
-                <h3 className="font-serif font-bold text-xl mb-4">Topics</h3>
-                <div className="flex flex-wrap gap-2">
-                  {["Prayer", "Fasting", "Charity", "Character", "Family", "Patience", "Knowledge"].map(topic => (
-                    <Badge key={topic} variant="secondary" className="cursor-pointer bg-muted text-muted-foreground hover:bg-primary hover:text-primary-foreground">
-                      {topic}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
+          {loading ? (
+            <div className="space-y-4">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <div key={i} className="glass rounded-2xl border border-white/6 p-6 animate-pulse h-32" />
+              ))}
             </div>
-
-            <div className="lg:col-span-3 space-y-6">
-              {ahadith.map((hadith, i) => (
+          ) : (
+            <div className="space-y-4">
+              {filtered.map((hadith, i) => (
                 <motion.div
                   key={hadith.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.1 }}
+                  initial={{ opacity: 0, y: 15 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: i * 0.06 }}
+                  className="glass border border-white/6 rounded-2xl p-6 hover:border-primary/20 transition-all"
                 >
-                  <Card className="overflow-hidden hover:border-primary/30 transition-colors">
-                    <CardContent className="p-6 md:p-8">
-                      <div className="flex justify-between items-start mb-6">
-                        <Badge className="bg-primary/10 text-primary hover:bg-primary/20 pointer-events-none">
-                          {hadith.topic}
-                        </Badge>
-                        <span className="text-sm text-muted-foreground flex items-center gap-1">
-                          <Book className="w-3 h-3" />
-                          {hadith.source}
+                  <div className="flex items-start gap-4">
+                    <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center flex-shrink-0 mt-1">
+                      <Quote className="w-4 h-4 text-primary" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2 mb-3">
+                        {hadith.topic && (
+                          <span className="text-xs font-semibold bg-secondary/10 text-secondary border border-secondary/20 px-2 py-0.5 rounded-full">
+                            {hadith.topic}
+                          </span>
+                        )}
+                        <span className="text-xs text-foreground/40">
+                          <BookMarked className="w-3 h-3 inline mr-1" />
+                          {hadith.collection} {hadith.hadithNumber && `· #${hadith.hadithNumber}`}
                         </span>
                       </div>
-                      
-                      <div className="mb-6 text-right font-serif text-2xl md:text-3xl text-foreground leading-[2]">
-                        {hadith.arabic}
-                      </div>
-                      
-                      <p className="text-lg text-foreground/90 leading-relaxed mb-6 border-l-4 border-primary/30 pl-4">
-                        "{hadith.english}"
-                      </p>
-                      
-                      <div className="text-sm text-muted-foreground border-t pt-4">
-                        Narrated by: <span className="font-medium text-foreground">{hadith.narrator}</span>
-                      </div>
-                    </CardContent>
-                  </Card>
+                      <p className="text-foreground/80 leading-relaxed mb-3">"{hadith.textEnglish}"</p>
+                      {hadith.narrator && (
+                        <p className="text-sm text-foreground/40">— {hadith.narrator}</p>
+                      )}
+                    </div>
+                  </div>
                 </motion.div>
               ))}
-              
-              <div className="flex justify-center pt-8">
-                <Button variant="outline" size="lg">Load More</Button>
-              </div>
+              {filtered.length === 0 && (
+                <div className="text-center py-20 text-foreground/40">
+                  <Quote className="w-12 h-12 mx-auto mb-3 opacity-30" />
+                  <p>No hadiths found for your search.</p>
+                </div>
+              )}
             </div>
-          </div>
+          )}
         </div>
       </section>
     </div>
