@@ -1,0 +1,26 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "wAEJR_sJs36lO0zKPEkEI"
+uri = "file://artifacts/hablullah/public/images/hero-bg.png"
+type = "image"
+title = "hero background"
+
+[[generated]]
+id = "LxyKPZTnbg0guh8E9ABCy"
+uri = "file://artifacts/hablullah/public/images/quran-section.png"
+type = "image"
+title = "quran section"
+
+[[generated]]
+id = "RMHCy9PAkubT_6GjqLunS"
+uri = "file://artifacts/hablullah/public/images/community-section.png"
+type = "image"
+title = "community section"
+
+[[generated]]
+id = "oxMJ3hQmCr8gNomOONQ4O"
+uri = "file://artifacts/hablullah/public/images/about-section.png"
+type = "image"
+title = "about section"

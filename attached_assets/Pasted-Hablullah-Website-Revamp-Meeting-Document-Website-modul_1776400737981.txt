@@ -1,0 +1,188 @@
+Hablullah Website Revamp
+Meeting Document
+Website modules, admin modules, portals, and revamp scope
+Project Hablullah website revamp / rebuild
+Document purpose Simple overview for meeting discussion and decision-making
+1. What this project is
+Hablullah can be redesigned as a modern Islamic learning and community platform for youth, families, and 
+general users. The goal is to make the website easier to use, easier to grow, and more useful in daily life. 
+The new platform should combine Quran, Hadith, Duas, Islamic learning, modern-life guidance, media 
+content, events, and community support in one clear experience.
+2. Main portals needed
+The complete revamp should have these main portals:
+Portal Who uses it Purpose Priority
+Public website Visitors, learners, donors, 
+volunteers
+Main website for learning, reading, 
+watching, searching, donating, joining 
+events, and participating
+Must have
+Admin portal
+Admin team, editors, 
+moderators, operations 
+team
+Manage content, users, approvals, 
+campaigns, events, reports, and 
+settings
+Must have
+Contributor portal Writers, scholars, 
+translators, volunteers
+Submit articles, media, translations, 
+and track approvals Good to have
+Analytics / finance 
+workspace
+Management, fundraising 
+team
+Donation reports, content reports, 
+traffic, engagement, and campaign 
+performance
+Good to have
+3. Public website modules
+These are the main modules that should be visible on the website.
+# Module What it means in simple words
+1 Homepage
+A clean landing page that explains Hablullah, shows key 
+categories, featured content, app/download links, events, 
+donation campaigns, and clear call-to-action buttons.
+2 Quran Hub
+Tafseer, translation, word-by-word translation, summary of 
+Surahs, audio recitation, Tajweed rules, and guided Quran 
+learning paths.
+3 Hadith Hub
+Sahih Ahadith, 40 short Ahadith, basic knowledge of Hadith 
+verification, and simple learning pages that explain why 
+authentic Hadith matters.
+4 Islamic Topics / Articles
+Articles on Aqeeda, Seerah, Fiqh, Islamic history, current 
+Islamic issues, unity of the Ummah, and practical guidance 
+for modern life.
+5 Dua and Azkar
+Daily duas, morning/evening azkar, duas from Quran, mood￾based duas, and situation-based guidance such as fear, 
+sadness, gratitude, exams, travel, and repentance.
+6 Worship Guide Simple step-by-step guides for Salah, Sunnah prayers, 
+fasting, Zakat, charity, Hajj, and Umrah.
+7 Videos and Lectures Hablullah videos, lectures, shorts, podcasts, playlists, and 
+filters by topic, speaker, and series.
+8 Islamic Lifestyle
+Pages about the Seerah of Prophet Muhammad SAWS, 
+prophets' stories, Sahaba and Sahabiyat examples, Ashra 
+Mubashra, and role-model content.
+9 Islam and Modern Life
+Advice for social media, boundaries, mental health, self-care, 
+friendship, relationships, study life, work life, and online 
+behavior from an Islamic point of view.
+10 Business and Finance 
+Hub
+Halal business guides, Islamic finance basics, investing 
+without interest, freelancing guidance, remote work guidance, 
+and community stories.
+11 Community Corner
+Profiles, user stories, blog submissions, open questions, 
+convert support, mentorship, self-improvement discussion, 
+and youth support areas.
+12 Quiz and Gamification Interactive quizzes, challenges, streaks, points, badges, and 
+progress tracking to make learning engaging for youth.
+13 Events and Meetups Hablullah events, virtual meetups, webinars, reminders, 
+registration, and event updates.
+14 Islamic Calendar
+Important dates, important events, reminders for Sunnah 
+fasting, and seasonal content such as Ramadan, Dhul Hijjah, 
+and Muharram.
+15 Donation and Support One-time donations, monthly support, Ramadan campaigns, 
+impact stories, and donation history for signed-in users.
+16 Search and Discovery Strong search, filters, tags, topic pages, related content, and 
+voice search if possible.
+17 User Account Login, bookmarks, continue reading, quiz progress, saved 
+content, prayer reminders, and notification preferences.
+18 Multi-language and 
+Accessibility
+Multi-language support, easy language switch, readable 
+layout, mobile-friendly pages, and accessible design.
+4. Admin portal modules
+# Admin module Simple purpose
+1 Dashboard
+Shows quick numbers like users, page visits, top content, 
+pending approvals, donations, event registrations, and support 
+requests.
+2 Content Management
+Create, edit, review, schedule, publish, and archive articles, 
+Quran pages, Hadith pages, videos, duas, podcasts, and 
+banners.
+3 Media Library Upload and organize images, PDFs, audio, and videos with 
+folders, tags, alt text, and reuse options.
+4
+Category and Tag 
+Management
+Manage topics, sub-topics, themes, filters, and navigation 
+menus.
+5
+Scholar / Speaker 
+Management
+Add scholar profiles, speaker pages, author bios, social links, 
+and content ownership.
+6 Translation Management Handle multi-language content, translation workflow, review 
+status, and language-specific publishing.
+7 User Management View users, assign roles, lock accounts, manage volunteers, 
+and see activity history.
+8 Community Moderation Review user posts, comments, stories, questions, reports, and 
+flagged content.
+9 Quiz and Challenge Create quizzes, points, rewards, challenges, and learning 
+The admin portal is the control center behind the website. It should be simple, secure, and role-based.
+5. Simple user flows
+Visitor learning flow: User lands on homepage → picks Quran / Hadith / Dua / Topic → reads or watches 
+content → saves or shares content → signs up for more.
+Donation flow: User opens Support Hablullah → chooses one-time or monthly donation → makes payment 
+→ receives thank-you and receipt.
+Volunteer / Join Us flow: User opens Participate → fills form → admin reviews request → admin accepts 
+or responds.
+Quiz flow: User opens quiz → answers questions → gets score / badge → system saves progress.
+Admin publishing flow: Editor creates content → reviewer checks → admin approves → content goes live 
+on website.
+Event flow: Admin creates event → user registers → reminders are sent → attendance and feedback are 
+tracked.
+6. Key benefits of the revamp
+• Makes Hablullah easier to understand for first-time visitors.
+• Creates a stronger youth-focused Islamic learning platform.
+• Supports growth in content, events, volunteers, and donations.
+• Improves mobile experience and daily-use features.
+• Gives the team a proper admin system instead of manual work.
+• Makes future app integration easier.
+7. Suggested phases of work
+Phase Name Main work Output
+1 Discovery and planning Audit current site, confirm goals, finalise 
+modules, sitemap, priorities, and content plan Approved scope
+2 UI/UX design Homepage, inner pages, mobile design, user 
+journeys, admin dashboard screens Design sign-off
+3 Development Build website, admin portal, accounts, search, 
+donations, events, and integrations Working platform
+Management journeys.
+10 Donation Management Set donation pages, campaigns, monthly giving options, 
+receipts, donor records, and reports.
+11 Event Management Create events, take registrations, approve attendance, send 
+updates, and track participation.
+12 Notification Management Send email, push, or in-site notifications for new content, 
+reminders, and campaigns.
+13 SEO and Website Settings Manage page titles, descriptions, redirects, analytics codes, 
+homepage sections, menus, and feature toggles.
+14 Reports and Analytics See content performance, user growth, donation trends, 
+search trends, and campaign results.
+15 Support and Contact Inbox Manage contact-us requests, collaboration forms, volunteer 
+forms, and general inquiries.
+16 Audit and Security Role permissions, activity logs, login history, backups, spam 
+controls, and approval trails.
+4 Content migration Move old content, clean data, create new 
+categories, upload media Ready content
+5 Testing and launch QA, speed, security, training, launch, and 
+post-launch support Live website
+8. What should be discussed in the meeting
+• Do we want only a website, or a website plus mobile-app style features?
+• Which modules are must-have for phase 1, and which can come later?
+• Should donation features be included in phase 1?
+• Do we want user accounts and community features from day one?
+• How much content will be moved from the current website?
+• Who will approve Islamic content before publishing?
+• Which languages should be supported first?
+9. Final recommendation
+For the first release, the best approach is to build a strong public website and a strong admin portal. The 
+contributor portal and deeper analytics workspace can be added after launch if needed. This keeps the 
+project practical, easier to manage, and ready for future growth.
